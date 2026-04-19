@@ -1,4 +1,4 @@
-# yt-chat-relay
+# streamframe
 
 Scrapes YouTube live chat, viewer count, and subscriber count — **no API key required** — and broadcasts everything over a local WebSocket. Emoji are decoded as either cached PNG images (custom channel emoji) or standard Unicode characters.
 
@@ -104,22 +104,22 @@ The service finds your active live stream automatically and reconnects when it e
 
 **Quick setup:**
 
-1. Copy `chat-overlay.html` to your machine
-2. Open it and edit the CONFIG block at the top:
+1. Copy `chat-overlay.html` and `config.js` to the same folder on your machine
+2. Edit `config.js` (do **not** edit the HTML file):
 
 ```js
 const WS_URL    = 'ws://localhost:7000'; // or ws://<device-ip>:7000
-const EMOJI_DIR = 'file:///path/to/yt-chat-relay/emoji-cache/';
+const EMOJI_DIR = 'file:///path/to/streamframe/emoji-cache/';
 const CUSTOM_EMOJI = { /* paste emoji-cache/emoji-map.json contents here */ };
 ```
 
-3. *(Optional)* Inline `emoji-unicode.js` into the marked `<script>` block at the top of the file to enable standard emoji shortcodes (`:loudly_crying_face:` → 😭). OBS blocks external `file://` script imports so it must be pasted in directly.
+3. *(Optional)* Inline `emoji-unicode.js` into the marked `<script>` block at the top of `chat-overlay.html` to enable standard emoji shortcodes (`:loudly_crying_face:` → 😭). OBS blocks external `file://` script imports so it must be pasted in directly.
 
 4. In OBS: **Sources → + → Browser → Local File** → select `chat-overlay.html`
    - Width: `1920` · Height: `1080`
    - Check **Refresh browser when scene becomes active**
 
-**Customise position and size** by editing the `#chat-wrap` block in the `<style>` section:
+**Customise position and size** by editing the `#chat-wrap` block in the `<style>` section of `chat-overlay.html`:
 
 ```css
 #chat-wrap {
@@ -178,20 +178,20 @@ sudo apt install -y python3 python3-pip git
 On your **main machine**, copy the project over:
 
 ```bash
-scp -r ~/path/to/yt-chat-relay user@192.168.1.x:~/yt-chat-relay
+scp -r ~/path/to/streamframe user@192.168.1.x:~/streamframe
 ```
 
 Or clone directly on the device if you have it on GitHub:
 
 ```bash
-git clone https://github.com/youruser/yt-chat-relay.git ~/yt-chat-relay
+git clone https://github.com/youruser/streamframe.git ~/streamframe
 ```
 
 ### Step 3 — Install Python dependencies on the device
 
 ```bash
 ssh user@192.168.1.x
-cd ~/yt-chat-relay
+cd ~/streamframe
 pip install -r requirements.txt
 ```
 
@@ -200,7 +200,7 @@ pip install -r requirements.txt
 Edit `chat_service.py` on the device:
 
 ```bash
-nano ~/yt-chat-relay/chat_service.py
+nano ~/streamframe/chat_service.py
 ```
 
 Set your handle and make sure the service listens on all interfaces (so your main PC can connect):
@@ -214,12 +214,12 @@ WS_PORT   = 7000
 ### Step 5 — Test it manually first
 
 ```bash
-python3 ~/yt-chat-relay/chat_service.py
+python3 ~/streamframe/chat_service.py
 ```
 
 You should see:
 ```
-21:05:00  INFO  DEV.STREAM chat relay starting on ws://0.0.0.0:7000
+21:05:00  INFO  streamframe chat relay starting on ws://0.0.0.0:7000
 21:05:00  INFO  live video found: dQw4w9WgXcQ
 21:05:00  INFO  starting chat relay for dQw4w9WgXcQ
 ```
@@ -238,21 +238,21 @@ You should connect and start receiving chat JSON when viewers send messages.
 On the device, create the service file:
 
 ```bash
-sudo nano /etc/systemd/system/yt-chat-relay.service
+sudo nano /etc/systemd/system/streamframe.service
 ```
 
 Paste this — replace `youruser` with your actual username and update the path if needed:
 
 ```ini
 [Unit]
-Description=YouTube Chat Relay
+Description=streamframe YouTube Chat Relay
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
 User=youruser
-ExecStart=/usr/bin/python3 /home/youruser/yt-chat-relay/chat_service.py
+ExecStart=/usr/bin/python3 /home/youruser/streamframe/chat_service.py
 Restart=always
 RestartSec=10
 
@@ -264,38 +264,38 @@ Enable and start:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable yt-chat-relay
-sudo systemctl start yt-chat-relay
+sudo systemctl enable streamframe
+sudo systemctl start streamframe
 ```
 
 Check it's running:
 
 ```bash
-sudo systemctl status yt-chat-relay
+sudo systemctl status streamframe
 ```
 
 ### Step 7 — Point your overlay to the device
 
-In your overlay HTML, change `PI_WS_URL` to the device's local IP:
+In `config.js`, change `WS_URL` to the device's local IP:
 
 ```js
-const PI_WS_URL = 'ws://192.168.1.x:7000';
+const WS_URL = 'ws://192.168.1.x:7000';
 ```
 
 ### Useful commands
 
 ```bash
 # view live logs
-sudo journalctl -u yt-chat-relay -f
+sudo journalctl -u streamframe -f
 
 # restart after config change
-sudo systemctl restart yt-chat-relay
+sudo systemctl restart streamframe
 
 # stop the service
-sudo systemctl stop yt-chat-relay
+sudo systemctl stop streamframe
 
 # disable auto-start
-sudo systemctl disable yt-chat-relay
+sudo systemctl disable streamframe
 ```
 
 ### Find the device's IP address
