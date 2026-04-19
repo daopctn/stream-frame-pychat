@@ -1,0 +1,6 @@
+emoji-cache/*.png
+emoji-cache/*.webp
+emoji-cache/*.gif
+*.har
+*.log
+__pycache__/
